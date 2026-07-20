@@ -40,6 +40,14 @@ per-repo extensions (never in the package):
 
 an optional future `@bryanchasko/cognito-sigv4` sub-package is extracted only if a second app ever needs sigv4 — yagni until then.
 
+## module contract requirements (from review)
+
+these gaps must be closed in the 0.1.0 module contract before the chat walking-skeleton migrates:
+
+- atomic refresh-token persistence: when cognito rotates the refresh token on use, the rotated refresh token must be persisted atomically with the new access/id tokens. a partial write mid-rotation invalidates the old token server-side and locks the user out permanently. refreshTokens must persist-then-return, or expose a storage-confirmation callback the consumer confirms before the old token is discarded
+- namespace collision guard on shared origin: all four apps share the bryanchasko.com origin and therefore share localstorage. storageNamespace must be unique per-app. the module writes a namespace-ownership marker at init and throws if another app's marker already holds the prefix
+- concurrent-tab refresh coordination: multiple tabs hitting onTokenExpiring at once trigger parallel refresh calls; rotation means only one wins and the rest fail with an invalidated token. consumers sharing an origin implement tab coordination (broadcastchannel leader election or a localstorage mutex); the module documents this in the onTokenExpiring contract
+
 ## distribution: aws codeartifact
 
 private npm registry via codeartifact. chosen over npm-workspaces (breaks independent-pipeline model), git submodule/subtree (nested-state fragility, merge-history pollution), and copy-with-sync (guaranteed drift on a security surface). single strongest reason: codeartifact is the only option giving semver pinning per-repo AND independent ci/cd AND zero git coupling, with a two-line buildspec `codeartifact login` addition. codeartifact free tier covers this usage.
