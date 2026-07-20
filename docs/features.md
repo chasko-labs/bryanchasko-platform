@@ -157,3 +157,14 @@ AI capabilities integrated into content authoring and media processing:
 ### philosophy
 
 AI is a pipeline tool, not a content author. every piece of published content is human-written or human-approved. AI handles the mechanical work (transcription, tagging, metadata) so the human can focus on voice and substance
+
+## cross-account observability dashboard
+
+the /aws surface provides real-time visibility across all three AWS accounts (kiro, domains, jitsi):
+
+- **resource inventory**: tagged resources grouped by service via Resource Groups Tagging API
+- **cost transparency**: gross usage costs (pre-credit), credits applied, net cost, and per-service breakdown
+- **alarm monitoring**: individual CloudWatch alarm names with colored state indicators (OK/ALARM/INSUFFICIENT_DATA)
+- **log group visibility**: top log groups sorted by stored bytes with retention policies
+
+architecture: browser holds only a Cognito idToken. API Gateway (HTTP API) validates the JWT. a Lambda proxy assumes read-only cross-account roles (ExternalId-guarded) to fetch data from each account. no AWS credentials ever reach the browser
