@@ -29,13 +29,15 @@ surfaces share exactly two things: the design system and the auth surface. every
 all surfaces deploy to one CDN distribution behind one domain. each surface owns a URL prefix:
 
 ```
-bryanchasko.com/          → personal site (root)
-bryanchasko.com/mom/      → photo cloud
-bryanchasko.com/listen/   → podcast library
-bryanchasko.com/dcode/    → dev terminal
-bryanchasko.com/chat/     → chat
-bryanchasko.com/news/     → news
-bryanchasko.com/design/   → shared design system
+bryanchasko.com/          → personal site (root, Hugo)
+bryanchasko.com/home/     → nav hub (authed, React+Vite)
+bryanchasko.com/mom/      → photo cloud (authed, React+Vite)
+bryanchasko.com/listen/   → podcast library (authed, React+Vite PWA)
+bryanchasko.com/dcode/    → dev terminal (authed, vanilla JS + Lambda)
+bryanchasko.com/aws/      → observability dashboard (authed, React+Vite)
+bryanchasko.com/chat/     → chat (authed, React+Vite)
+bryanchasko.com/news/     → news (React+Vite PWA)
+bryanchasko.com/design/   → shared design system (public, CSS)
 ```
 
 the CDN serves from a single origin bucket. each surface syncs ONLY its own prefix — `--delete` scoped to the app's path, never the root
@@ -63,6 +65,14 @@ all surfaces share a single identity pool for SSO — log in once, authenticated
 - auth callbacks route to per-surface paths
 
 the pattern: **shared identity, isolated authorization**. users get SSO convenience; surfaces get security boundaries
+
+### current auth topology
+
+- shared cognito user pool: us-west-2_9iBCSH8P0 (bryanchasko-com-auth)
+- per-app clients: web (mom/chat), dcode, listen, home, aws — each with isolated callback URLs and token scopes
+- identity pool: vends temporary AWS credentials for authenticated users (S3 photo access)
+- /listen uses SigV4-signed Lambda Function URLs (AWS_IAM auth type) — browser never holds raw AWS creds for API calls
+- /aws uses API Gateway HTTP API with Cognito JWT authorizer — Lambda assumes cross-account reader roles
 
 ---
 
@@ -105,15 +115,17 @@ surfaces declare a dependency on the design system by linking to it. they do not
 
 repository structure across the platform:
 
-| concern         | repo pattern                                    |
-| --------------- | ----------------------------------------------- |
-| personal site   | hugo site, content-focused                      |
-| photo cloud     | react+vite, media pipeline                      |
-| podcast library | react+vite, audio player                        |
-| dev terminal    | interactive showcase                            |
-| design system   | CSS tokens + components, deployed to `/design/` |
-| chat            | conversational UI                               |
-| news            | feed aggregation                                |
+| concern         | repo pattern                                             |
+| --------------- | -------------------------------------------------------- |
+| personal site   | hugo static site, content-focused                        |
+| nav hub         | react+vite SPA, authenticated navigation                 |
+| photo cloud     | react+vite, Cognito + S3 direct access                   |
+| podcast library | react+vite PWA, SigV4-signed Lambda Function URLs        |
+| dev terminal    | vanilla JS + Lambda microvms, cross-session state        |
+| observability   | react+vite SPA, API GW + Lambda cross-account reader     |
+| design system   | CSS tokens + components + themes, deployed to `/design/` |
+| chat            | react+vite, Strands persona-routed backend               |
+| news            | react+vite PWA, RSS aggregation + embeddings             |
 
 each repo is self-contained: README, CI config, deploy script, tests. no cross-repo build dependencies. the only shared artifact is the CDN-hosted design system stylesheet
 

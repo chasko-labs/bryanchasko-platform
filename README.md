@@ -8,16 +8,17 @@ a multi-app platform sharing one design system and one auth surface. portfolio s
 
 ## app surfaces
 
-| surface         | purpose                                             |
-| --------------- | --------------------------------------------------- |
-| personal site   | portfolio, notes, writing — the root experience     |
-| photo cloud     | family photo library with albums, sharing, upload   |
-| podcast library | curated audio content with playback + bookmarks     |
-| dev terminal    | interactive coding showcase and tool demos          |
-| chat            | conversational interface for site visitors          |
-| news            | curated feed of industry links and commentary       |
-| observability   | public-facing system health and uptime transparency |
-| nav hub         | unified navigation across all surfaces              |
+| surface         | path     | purpose                                                   | status |
+| --------------- | -------- | --------------------------------------------------------- | ------ |
+| personal site   | /        | portfolio, notes, writing — the root experience           | live   |
+| nav hub         | /home/   | authenticated navigation across all surfaces              | live   |
+| photo cloud     | /mom/    | family photo library with albums, sharing, upload         | live   |
+| podcast library | /listen/ | curated audio content with playback + bookmarks           | live   |
+| dev terminal    | /dcode/  | interactive coding showcase and tool demos                | live   |
+| observability   | /aws/    | cross-account resource inventory, costs, alarms, logs     | live   |
+| chat            | /chat/   | conversational interface for site visitors                | stub   |
+| news            | /news/   | curated feed of industry links and commentary             | stub   |
+| design system   | /design/ | shared tokens, components, effects — consumed by all apps | live   |
 
 each surface is an independent application with its own repo, build pipeline, and deploy — unified by a shared design system and a shared auth layer
 
