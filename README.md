@@ -1,5 +1,7 @@
 # bryanchasko.com — platform overview
 
+Contributor rules and the command list: [CONTRIBUTING.md](CONTRIBUTING.md).
+
 a multi-app platform sharing one design system and one auth surface. portfolio site + a family of purpose-built sub-applications, each owning its own prefix and deploy pipeline
 
 **live:** [bryanchasko.com](https://bryanchasko.com)
